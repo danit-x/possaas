@@ -35,6 +35,9 @@ test("Bata Kade's menu is stored on the counter's first pull, once; CheesyBeez' 
   assert.deepEqual([price('sec-rice-morning', 'Egg Rice & Curry'), price('sec-rice', 'Egg Rice & Curry')], [[23000], [28000]]);
   assert.ok(offered.some((m) => m.name.en === 'Water (1.5 L)' && m.price === 15000));
   assert.ok(offered.some((m) => m.name.en === 'Biriyani' && m.price === 33000));
+  for (const [name, section, cents] of [['Patties', 'sec-meals', 6000], ['Pancake', 'sec-meals', 5000], ['Halapa', 'sec-meals', 6000], ['Thosai', 'sec-meals', 8000], ['Aloe Vera', 'sec-drinks', 18000]] as const) {
+    assert.ok(offered.some((m) => m.name.en === name && m.category === section && m.price === cents), name);
+  }
 });
 
 test('a shop that stored the timed "Rice & Curry" sections gets the Breakfast and Lunch tabs', async () => {

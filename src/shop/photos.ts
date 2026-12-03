@@ -4,7 +4,7 @@
  * replaces one of these; "no photo" hides it. Dishes of the same food share a picture (both Rice &
  * Curry sections, the three waters).
  *
- * Free stock photos, no attribution needed: Unsplash (unsplash.com/photos/<id>, as
+ * Free stock photos, no attribution needed except the last group below: Unsplash (unsplash.com/photos/<id>, as
  * images.unsplash.com/photo-<id>) and Pixabay (pixabay.com, the number at the end of the file name).
  * Unsplash: rice-fish 1761314036779-84078bec535c ·
  * rice-egg 1777312820610-8d5321fd45ad · rice-special 1791012833696-f167d14d6cdf ·
@@ -25,6 +25,11 @@
  * Pixabay: rice-vegetable 6324799 · rice-chicken 6303122 · kottu-egg 6319360 · kottu-chicken 6319357 ·
  * milk-rice 6314070 · pol-roti 6303133 · chickpeas 6322037 · string-hoppers 6308472 · roti 6324791 ·
  * parippu-wade 6305690.
+ *
+ * These need attribution (added 2026-12-02), cropped to the square:
+ * aloe-vera: flickr.com/photos/27284887@N03/7213038842 (CC BY) · from Wikimedia Commons:
+ * halapa "Ada or Ela Ada.jpg" (CC BY-SA 4.0; a leaf-wrapped sweet, the nearest there was) ·
+ * thosai "Dosa (Plain).jpg" (CC BY-SA 4.0). patis.jpg and pancake.jpg are pictures the owner sent (pancake: IRO's Kitchen).
  */
 const files = import.meta.glob<string>('./photos/*.jpg', { eager: true, query: '?url', import: 'default' });
 const byName: Record<string, string> = Object.fromEntries(
@@ -41,6 +46,8 @@ const FOOD: Readonly<Record<string, string>> = {
   'new-kt-egg': 'kottu-egg', 'new-kt-chicken': 'kottu-chicken',
   'new-ml-biriyani': 'biriyani', 'new-ml-milk-rice': 'milk-rice', 'new-ml-pol-roti': 'pol-roti',
   'new-ml-green-gram': 'green-gram', 'new-ml-chickpeas': 'chickpeas', 'new-ml-noodles': 'noodles',
+  'new-ml-patis': 'patis', 'new-ml-pancake': 'pancake', 'new-ml-halapa': 'halapa', 'new-ml-thosai': 'thosai',
+  'new-dr-aloe-vera': 'aloe-vera',
   'new-br-bread-dhal': 'bread-dhal', 'new-br-bread-potato': 'bread-potato',
   'new-br-bread-add-egg': 'egg-curry', 'new-br-bread-add-fish': 'rice-fish', 'new-br-bread-add-chicken': 'chicken-curry',
   'new-sh-string-hoppers-10': 'string-hoppers', 'new-sh-string-hoppers-15': 'string-hoppers', 'new-sh-string-hoppers-20': 'string-hoppers',
