@@ -85,7 +85,7 @@ test('typing shorthand builds the order after one Enter', async () => {
   const user = userEvent.setup();
   render(<App />);
   await user.keyboard('2 l margherita, burger no tomato');
-  const input = screen.getByLabelText('Type an order') as HTMLInputElement;
+  const input = screen.getByLabelText('Search dishes or bills') as HTMLInputElement;
   expect(input.value).toBe('2 l margherita, burger no tomato');
   await screen.findByText('2 × Margherita · Large');
   await user.keyboard('{Enter}');
@@ -102,7 +102,7 @@ test('what the parser cannot read is logged once: Enter keeps the rest for fixin
   await screen.findByText('2 × Margherita · Large');
   await screen.findByText('? bbq chkn');
   await user.keyboard('{Enter}');
-  expect((screen.getByLabelText('Type an order') as HTMLInputElement).value).toBe('bbq chkn');
+  expect((screen.getByLabelText('Search dishes or bills') as HTMLInputElement).value).toBe('bbq chkn');
   await user.keyboard('{Escape}');
   const misses = readAll().filter((e) => e.type === 'shorthand.missed');
   expect(misses).toHaveLength(1);
@@ -329,16 +329,48 @@ test('Switch item: the next item tapped takes the place of the line, sent or not
   expect(await screen.findByText(/Changed Chicken Burger · kitchen told/)).toBeTruthy();
 });
 
-test('no search field in sight (owner, 2026-11-25); typing still opens the order line, and Esc closes it', async () => {
+test('one search field in the head (owner, 2026-12-04): typing lands in it, a typed order adds on Enter, Esc empties it', async () => {
   const user = userEvent.setup();
   render(<App />);
-  expect(screen.queryByRole('textbox')).toBeNull(); // the menu starts at the top
+  const field = screen.getByRole('searchbox', { name: 'Search dishes or bills' }) as HTMLInputElement;
+  expect(field.value).toBe('');
   await user.keyboard('2 burger{Enter}');
   expect(within(panel().getByRole('group', { name: 'How many Chicken Burger' })).getByText('2')).toBeTruthy();
+  expect(field.value).toBe('');
   await user.keyboard('x');
-  expect(screen.getByRole('textbox')).toBeTruthy();
+  expect(field.value).toBe('x');
   await user.keyboard('{Escape}');
-  expect(screen.queryByRole('textbox')).toBeNull();
+  expect(field.value).toBe('');
+});
+
+test('words in the search show the dishes they find in place of the tab; a tab or a tap on a dish ends it', async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  const menu = within(screen.getByRole('main'));
+  await user.keyboard('burger');
+  expect(await screen.findByText(/Dishes for/)).toBeTruthy();
+  expect(menu.getAllByRole('button', { name: /Burger/ }).length).toBeGreaterThan(0);
+  expect(menu.queryByText('Margherita')).toBeNull();
+  expect(within(screen.getByRole('navigation', { name: 'Menu' })).queryAllByRole('button', { pressed: true })).toHaveLength(0);
+  await user.keyboard('zzz');
+  expect(await screen.findByText(/No dish matches/)).toBeTruthy();
+  await user.click(within(screen.getByRole('navigation', { name: 'Menu' })).getAllByRole('button')[0]);
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
+  expect(screen.queryByText(/No dish matches/)).toBeNull();
+});
+
+test("a bill number in the search lists today's bills; Enter opens the one picked", async () => {
+  const user = userEvent.setup();
+  render(<App />);
+  await user.keyboard('2 burger{Enter}');
+  await user.click(screen.getByRole('button', { name: /New bill/ }));
+  await user.keyboard('100');
+  const found = within(await screen.findByRole('list', { name: 'Bills found' }));
+  expect(found.getByText('1001')).toBeTruthy();
+  expect(found.getByText('Not paid')).toBeTruthy();
+  await user.keyboard('1{Enter}');
+  expect(within(panel().getByRole('group', { name: 'How many Chicken Burger' })).getByText('2')).toBeTruthy();
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('');
 });
 
 // These tests are about the kitchen flow: the Kitchen view on (it is off on a new counter).

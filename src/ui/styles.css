@@ -263,17 +263,30 @@ kbd { font: inherit; font-size: 11px; font-weight: 600; line-height: 1; padding:
 .pill { flex: none; white-space: nowrap; padding: 10px 20px; border-radius: 980px; font-size: 15px; font-weight: 500; color: var(--ink-2); letter-spacing: -0.2px; min-height: 44px; }
 .pill[aria-pressed='true'] { background: var(--pill-on); color: var(--ink); box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05); }
 .hint { margin-left: auto; font-size: 13px; color: var(--ink-3); letter-spacing: -0.1px; }
-/* Typed shorthand, always in sight (SCRUM-236): looks like a field, opens the type bar. */
-.typeit { margin-left: auto; flex: none; min-height: var(--tap); min-width: clamp(160px, 16vw, 240px); padding: 0 var(--sp-4); border-radius: 980px; text-align: left;
-  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font-size: var(--fs-m); }
-.typeit:hover { color: var(--ink-2); }
-
-/* ---------- shorthand bar ---------- */
-.typebar { display: flex; flex-direction: column; gap: 10px; animation: rise 180ms var(--ease); }
-.typebar__field { height: 56px; display: flex; align-items: center; padding: 0 22px; border-radius: 16px; background: var(--surface); box-shadow: var(--card-shadow); }
-.typebar__field input { flex: 1; border: none; outline: none; background: none; font: inherit; font-size: 18px; color: var(--ink); letter-spacing: -0.3px; }
-.typebar__preview { min-height: 22px; padding: 0 4px; font-size: 14px; color: var(--ink-2); letter-spacing: -0.1px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
-.typebar__bad { color: var(--bad); }
+/* ---------- the Register's search field (owner, 2026-12-04) ----------
+   In the head between the places and the corner: dishes, a bill number, or a typed order. */
+.search { position: relative; flex: 1 1 320px; max-width: 520px; min-width: 200px; }
+.search__field { width: 100%; height: var(--tap); padding: 0 var(--sp-4); border: none; border-radius: 980px; outline: none;
+  background: var(--surface); box-shadow: inset 0 0 0 1px var(--line); font: inherit; font-size: var(--fs-m); color: var(--ink); letter-spacing: -0.2px; }
+.search__field::placeholder { color: var(--ink-3); }
+.search__field:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.search__field::-webkit-search-cancel-button { display: none; }
+.search__drop { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; padding: var(--sp-2); border-radius: 16px;
+  background: var(--surface); box-shadow: var(--card-shadow), 0 8px 24px rgba(0, 0, 0, 0.12); animation: rise 150ms var(--ease); }
+.search__drop:empty { display: none; }
+.search__preview, .search__none { margin: 0; padding: 6px 8px; font-size: 14px; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.search__enter { font-weight: 600; color: var(--ink); }
+.search__bad { color: var(--bad); }
+.search__bills { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.search__bill { width: 100%; min-height: 48px; display: grid; grid-template-columns: auto 1fr auto auto; align-items: center; gap: var(--sp-3);
+  padding: 0 var(--sp-3); border-radius: 10px; text-align: left; font-size: 14px; color: var(--ink-2); }
+.search__bill:hover, .search__bill[aria-current='true'] { background: var(--pill-on); color: var(--ink); }
+.search__no { font-weight: 700; color: var(--ink); }
+.search__what { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.search__state { font-size: 13px; color: var(--ink-3); white-space: nowrap; }
+.search__total { font-weight: 600; color: var(--ink); }
+/* Words in the search: the dishes found stand in for the tab. */
+.results { margin: 0; font-size: 14px; color: var(--ink-2); }
 
 /* ---------- menu grid ---------- */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 17vw, 230px), 1fr)); gap: var(--sp-3); align-content: start; }
@@ -979,7 +992,7 @@ kbd { font: inherit; font-size: 11px; font-weight: 600; line-height: 1; padding:
   .menu { padding: 0 20px 20px; gap: 12px; }
   .menu .cats { margin: 0 -20px; padding-left: 20px; padding-right: 20px; } /* the bar's bleed matches the gutter: no sideways scroll */
   .pill { padding: 0 14px; font-size: 14px; }
-  .typeit { min-width: 150px; }
+  .search { flex-basis: 220px; }
   .grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
   .card { padding: 12px; gap: 10px; border-radius: 14px; }
   .card__title { min-height: 0; gap: 2px; }
@@ -2563,10 +2576,8 @@ button.glance__card:disabled { cursor: default; }
 .register { --panel-w: clamp(420px, 36vw, 640px); --bar-h: clamp(60px, 9vh, 72px); --pay: #E8A94B; --on-pay: #1C1C1E; }
 .register .panel, .register .panel--paying { flex: 0 0 var(--panel-w); width: var(--panel-w); }
 .register .menu { padding-top: var(--sp-3); }
-.register .typebar__field input[readonly] { cursor: text; }
 /* The section bar sticks flush to the top, over the padding, so no dish shows above it while scrolling. */
 .register .menu .cats { top: calc(-1 * var(--sp-3)); }
-.register .typebar__field input::placeholder { color: var(--ink-3); }
 
 /* The bar: PAY the largest and the shop's colour; red for the two that take things away. */
 .actbar { flex: 0 0 var(--bar-h); display: grid; grid-template-columns: 2fr repeat(6, 1fr); gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);

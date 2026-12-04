@@ -259,7 +259,7 @@ test('Alt+1 … Alt+9 pick a menu tab; a digit alone still starts typing an orde
   await user.keyboard('{Alt>}1{/Alt}');
   expect(screen.getByRole('button', { name: 'Popular' }).getAttribute('aria-pressed')).toBe('true');
   await user.keyboard('2');
-  expect(screen.getByRole('textbox')).toBeTruthy();
+  expect((screen.getByRole('searchbox') as HTMLInputElement).value).toBe('2');
 });
 
 test('every place the counter uses is on the bar by name: nothing folded behind More', () => {
