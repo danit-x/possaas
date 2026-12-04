@@ -35,9 +35,9 @@ const seeded = (seed: number) => () => {
 const POPULAR: Record<string, number> = {
   'new-kt-chicken': 12, 'new-kt-egg': 9, 'new-fr-chicken': 10, 'new-fr-egg': 7, 'new-fr-mixed': 5,
   'new-rc-d-chicken': 10, 'new-rc-d-fish': 8, 'new-rc-d-egg': 7, 'new-rc-d-vege': 5, 'new-rc-d-special': 4,
-  'new-rc-m-chicken': 6, 'new-rc-m-fish': 6, 'new-rc-m-egg': 6, 'new-rc-m-vege': 5, 'new-rc-m-special': 3,
-  'new-ml-biriyani': 6, 'new-ot-milk-tea': 8, 'new-ot-plain-tea': 6, 'new-dr-coke-400ml': 4, 'new-dr-water-500ml': 4,
-  'new-sh-string-hoppers-10': 3, 'new-rt-wade': 3, 'new-rt-egg-roti-plain': 3, 'new-ml-milk-rice': 3,
+  'new-rc-m-chicken': 6, 'new-rc-m-fish': 6, 'new-rc-m-egg': 6, 'new-rc-m-vege': 5, 'new-rc-d-student': 3,
+  'new-ml-biriyani': 6, 'new-ot-milk-tea': 8, 'new-ot-plain-tea': 6, 'new-dr-coke': 4, 'new-dr-water': 4,
+  'new-sh-plain': 3, 'new-rt-wade': 3, 'new-rt-egg-roti-plain': 3, 'new-ml-milk-rice': 3,
 };
 /** Nobody has ordered it for three weeks: the "not selling" card. */
 const FORGOTTEN = 'new-ot-watalappan';
@@ -93,7 +93,7 @@ export function demoHistory(now: number, shopId = FAKE_SHOP_ID): SyncEvent[] {
       const number = orderNumber++;
       const lines: OrderLine[] = Array.from({ length: 1 + Math.floor(rand() * 3) }, () => {
         const item = (breakfast ? atBreakfast : later)();
-        const sizes = (['x1', 'x2'] as SizeId[]).filter((s) => item.item.prices[s] !== undefined);
+        const sizes = (['x1', 'x2', 'x3'] as SizeId[]).filter((s) => item.item.prices[s] !== undefined);
         const size = sizes.length ? pick(sizes) : undefined;
         return {
           id: id('line'), itemId: item.id, qty: rand() < 0.8 ? 1 : 2, ...(size ? { size } : {}),
