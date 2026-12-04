@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { seesTakings } from '../domain/auth.ts';
 import type { Discount } from '../domain/types.ts';
 import { comboById, itemById, menuItems } from '../domain/menu.ts';
 import { boxLines } from '../domain/combos.ts';
@@ -7,7 +6,6 @@ import { lineCookState } from '../domain/kitchen.ts';
 import { balanceDue, bareLine, orderTotal, unsentLines } from '../domain/order.ts';
 import type { MenuItem, OrderLine, PaidOrder, SizeId, Tender } from '../domain/types.ts';
 import { currentCashier } from '../services/auth.ts';
-import { useFlyToRail } from './flyToRail.ts';
 import { KeyHints } from './KeyHints.tsx';
 import { canPrint, printChangedBill, printDeliveryBill, printPartSlip, printReceipt } from '../services/printer.ts';
 import { deliveryBill } from '../domain/receipt.ts';
@@ -20,8 +18,7 @@ import { onlineOrders } from '../services/onlineClient.ts';
 import type { OnlineOrder } from '../domain/online.ts';
 import { Menu, menuTabs, type CategoryId } from './Menu.tsx';
 import { OrderPanel, orderSummary, type MoneyPanel } from './OrderPanel.tsx';
-import { kitchenWord, railRows } from './OrdersRail.tsx';
-import { BillHistory } from './BillHistory.tsx';
+import { kitchenWord } from './OrdersRail.tsx';
 import { ActionBar, type BarAction } from './ActionBar.tsx';
 import { kitchenScreenOn } from './kitchenScreen.ts';
 import { label } from './labels.ts';
@@ -141,13 +138,9 @@ export function App({
   const hasNew = unsentLines(reg.order).length > 0;
   /** Something to pay on screen: Pay works at any step, sent or not (SCRUM-239). */
   const canCharge = !reg.paid && reg.order.lines.length > 0;
-  /** Every order still going, on the left (SCRUM-239); minutes for food waiting to be collected (SCRUM-240). */
   const now = useNow(30_000);
   // A paid order on screen: what changed after paying (SCRUM-253), from the log and the screen.
   const paidEditList = useMemo(() => (reg.paid ? paidEdits(readAll(), reg.paid) : []), [reg.paid]);
-  const rows = railRows(reg.order, reg.paid, reg.open, reg.paidToday, tickets, now);
-  // The bill flies from the right panel to its row on the left as it leaves the panel (SCRUM-246).
-  useFlyToRail(reg.paid?.number ?? reg.order.number, Boolean(reg.paid) || reg.order.lines.length > 0);
 
   // ---------- the selected line, and what the customer pays ----------
   const [selected, setSelected] = useState(0);
@@ -471,15 +464,8 @@ export function App({
       </header>
 
       <div className="register__body">
-        <BillHistory
-          // A held bill opened on the right stays on the list, marked; only a new bill not yet held is left off.
-          held={rows.filter((r) => reg.paid || reg.onList || r.order.number !== reg.order.number)}
-          paidToday={seesTakings(currentCashier().role) || !onSwitch ? reg.paidToday : []}
-          tickets={tickets}
-          kitchenOn={kitchenOn}
-          current={{ number: (reg.paid ?? reg.order).number, paidAt: reg.paid?.paidAt }}
-          onOpen={reg.openOrder}
-        />
+        {/* No bills list on the left (owner, 2026-12-04): the menu takes the width. A held or paid bill
+            opens by typing its number ("1042" + Enter). */}
         <main className="menu" data-keyarea>
           {/* No search field in sight (owner, 2026-11-25): the menu starts at the top. Typing any letter or
               digit still opens the order line here ("2 chicken kottu full, egg rice"); Esc closes it. */}

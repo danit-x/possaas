@@ -1,4 +1,4 @@
-import { heldList } from './testHeld.ts';
+import { openBill } from './testHeld.ts';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { act, cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -147,7 +147,7 @@ const openPayment = async (user = userEvent.setup()) => {
   render(<App />);
   await user.click(screen.getAllByRole('button', { name: 'L 2,500' })[0]);
   await user.click(screen.getByRole('button', { name: 'Send to kitchen' }));
-  await user.click(heldList().getByRole('button', { name: /^1001/ }));
+  await openBill(user, 1001);
   await user.click(screen.getByRole('button', { name: 'Pay' }));
   return user;
 };

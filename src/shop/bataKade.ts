@@ -9,9 +9,10 @@ import type { Category, CustomSizeId, MenuItem } from '../domain/types.ts';
  * menu goes in as ERP's own menu events (sections, items, the printed CheesyBeez items hidden), sent
  * by the shop server on the counter's first pull (server/firstMenu.ts).
  *
- * The full menu upgrade (owner-confirmed, 2026-12-04, menu.txt): nine tabs, ordered by time of day,
- * then by how often each sells. One card per dish or brand: its sizes are chips on the card (a tab's
- * sizes, or the dish's own, e.g. Water 500 ml / 1 L / 1.5 L; Fanta 400 ml only = one price).
+ * The full menu upgrade (owner-confirmed, 2026-12-04, menu.txt): five tabs after Popular, one row,
+ * by time of day (Breakfast, Rice, Kottu & Fried Rice, Short Eats, Drinks & Desserts). One card per
+ * dish or brand: its sizes are chips on the card (a tab's sizes, or the dish's own, e.g. String
+ * Hoppers 10 / 15 / 20, Water 500 ml / 1 L / 1.5 L; Fanta 400 ml only = one price).
  * Every item is sold all day. Rice & curry has a breakfast price and a lunch & dinner price: two tabs
  * the cashier picks from (MEAL_TABS). ERP has one kitchen: everything goes to it.
  *
@@ -27,31 +28,26 @@ export const MENU_INSTALLER: Actor = { id: 'lume-pos', name: 'Lume POS', role: '
 type Sizes = NonNullable<SectionSetting['sizes']>;
 const sizes = (...labels: string[]): Sizes => labels.map((label, i) => ({ id: `x${i + 1}` as CustomSizeId, label }));
 const PORTIONS = sizes('Half', 'Full');
-const BOTTLES = sizes('400 ml', '1 L', '1.5 L');
 
 /** Rice & curry's two prices are two tabs, both all day: the cashier opens the one he needs. */
 const MEAL_TABS: Record<'sec-rice-morning' | 'sec-rice', SectionSetting> = {
-  'sec-rice-morning': { name: { en: 'Breakfast Rice', si: 'උදේ බත්' }, cookMinutes: 3 },
-  'sec-rice': { name: { en: 'Lunch & Dinner Rice', si: 'දවල් / රාත්‍රී බත්' }, cookMinutes: 3 },
+  'sec-rice-morning': { name: { en: 'Breakfast', si: 'උදේ කෑම' }, cookMinutes: 3 },
+  'sec-rice': { name: { en: 'Rice', si: 'දවල් / රාත්‍රී බත්' }, cookMinutes: 3 },
 };
 
 const SECTIONS: { id: `sec-${string}`; setting: SectionSetting }[] = [
   { id: 'sec-rice-morning', setting: MEAL_TABS['sec-rice-morning'] },
   { id: 'sec-rice', setting: MEAL_TABS['sec-rice'] },
-  { id: 'sec-plates', setting: { name: { en: 'Morning Plates', si: 'උදේ කෑම' }, cookMinutes: 3 } },
-  { id: 'sec-hoppers', setting: { name: { en: 'String Hoppers', si: 'ඉඳි ආප්ප' }, cookMinutes: 3, sizes: sizes('10', '15', '20') } },
-  { id: 'sec-fried-rice', setting: { name: { en: 'Fried Rice & Kottu', si: 'ෆ්‍රයිඩ් රයිස් / කොත්තු' }, cookMinutes: 8, sizes: PORTIONS } },
-  { id: 'sec-short-eats', setting: { name: { en: 'Roti & Short Eats', si: 'රොටි / කෙටි කෑම' }, cookMinutes: 2 } },
-  { id: 'sec-hot-drinks', setting: { name: { en: 'Hot Drinks', si: 'උණු බීම' }, cookMinutes: 1 } },
-  { id: 'sec-soft-drinks', setting: { name: { en: 'Soft Drinks', si: 'සිසිල් බීම' }, cookMinutes: 1, sizes: BOTTLES } },
-  { id: 'sec-water', setting: { name: { en: 'Water, Juice & Desserts', si: 'වතුර, බීම, අතුරුපස' }, cookMinutes: 1 } },
+  { id: 'sec-fried-rice', setting: { name: { en: 'Kottu & Fried Rice', si: 'කොත්තු / ෆ්‍රයිඩ් රයිස්' }, cookMinutes: 8, sizes: PORTIONS } },
+  { id: 'sec-short-eats', setting: { name: { en: 'Short Eats', si: 'කෙටි කෑම' }, cookMinutes: 2 } },
+  // The first menu's Drinks tab (one price), kept: each drink with sizes has its own.
+  { id: 'sec-drinks', setting: { name: { en: 'Drinks & Desserts', si: 'බීම / අතුරුපස' }, cookMinutes: 1 } },
 ];
 
 /** The first menu's tabs that the upgrade empties: taken off (their setting as it was stored, so the change checks). */
 const RETIRED_SECTIONS: { id: `sec-${string}`; setting: SectionSetting }[] = [
   { id: 'sec-kottu', setting: { name: { en: 'Kottu', si: 'කොත්තු' }, cookMinutes: 8, sizes: PORTIONS } },
   { id: 'sec-meals', setting: { name: { en: 'Meals', si: 'ආහාර' }, cookMinutes: 3 } },
-  { id: 'sec-drinks', setting: { name: { en: 'Drinks', si: 'බීම' }, cookMinutes: 1 } },
   { id: 'sec-other', setting: { name: { en: 'Other', si: 'වෙනත් ආහාර' }, cookMinutes: 2 } },
 ];
 
@@ -75,12 +71,23 @@ const own = (category: Category, id: string, en: string, si: string, kinds: [str
   });
 
 export const BATA_KADE_ITEMS: { id: string; item: NewItem }[] = [
-  // Breakfast Rice
+  // Breakfast: rice & curry at its morning price, bread and the rest, string hoppers 10 / 15 / 20
   one('sec-rice-morning', 'rc-m-vege', 'Vegetable Rice & Curry', 'බත් එළවළු', 200),
   one('sec-rice-morning', 'rc-m-egg', 'Egg Rice & Curry', 'බත් බිත්තර', 230),
   one('sec-rice-morning', 'rc-m-fish', 'Fish Rice & Curry', 'බත් මාළු', 250),
   one('sec-rice-morning', 'rc-m-chicken', 'Chicken Rice & Curry', 'බත් චිකන්', 300),
-  // Lunch & Dinner Rice
+  one('sec-rice-morning', 'br-bread-dhal', 'Half Loaf Bread (Dhal)', 'පාන් 1/2 පරිප්පු', 160),
+  one('sec-rice-morning', 'br-bread-egg', 'Half Loaf Bread (Egg)', 'පාන් 1/2 බිත්තර', 220),
+  one('sec-rice-morning', 'br-bread-chicken', 'Half Loaf Bread (Chicken)', 'පාන් 1/2 චිකන්', 280),
+  one('sec-rice-morning', 'ml-milk-rice', 'Milk Rice (1 piece)', 'කිරිබත් කෑලි 01', 100),
+  one('sec-rice-morning', 'ml-pol-roti', 'Pol Roti', 'පොල් රොටි', 60),
+  one('sec-rice-morning', 'ml-green-gram', 'Green Gram', 'මුං ඇට', 150),
+  one('sec-rice-morning', 'ml-chickpeas', 'Chickpeas', 'කඩල', 150),
+  one('sec-rice-morning', 'ml-noodles', 'Noodles', 'නූඩ්ල්ස්', 160),
+  own('sec-rice-morning', 'sh-plain', 'String Hoppers', 'ඉඳි ආප්ප', [['10', 120], ['15', 160], ['20', 200]]),
+  own('sec-rice-morning', 'sh-egg', 'String Hoppers (Egg)', 'ඉඳි ආප්ප බිත්තර', [['10', 170], ['15', 210], ['20', 250]]),
+  own('sec-rice-morning', 'sh-chicken', 'String Hoppers (Chicken)', 'ඉඳි ආප්ප චිකන්', [['10', 240], ['15', 280], ['20', 320]]),
+  // Rice: lunch & dinner
   one('sec-rice', 'rc-d-vege', 'Vegetable Rice & Curry', 'බත් එළවළු', 220),
   one('sec-rice', 'rc-d-egg', 'Egg Rice & Curry', 'බත් බිත්තර', 280),
   one('sec-rice', 'rc-d-fish', 'Fish Rice & Curry', 'බත් මාළු', 300),
@@ -88,26 +95,13 @@ export const BATA_KADE_ITEMS: { id: string; item: NewItem }[] = [
   one('sec-rice', 'rc-d-special', 'Special Rice', 'ස්පෙෂල් රයිස්', 330),
   one('sec-rice', 'ml-biriyani', 'Biriyani', 'බිරියානි', 330),
   one('sec-rice', 'rc-d-student', 'Student Rice', 'ස්ටුඩන්ට් රයිස්', 200),
-  // Morning Plates
-  one('sec-plates', 'br-bread-dhal', 'Half Loaf Bread (Dhal)', 'පාන් 1/2 පරිප්පු', 160),
-  one('sec-plates', 'br-bread-egg', 'Half Loaf Bread (Egg)', 'පාන් 1/2 බිත්තර', 220),
-  one('sec-plates', 'br-bread-chicken', 'Half Loaf Bread (Chicken)', 'පාන් 1/2 චිකන්', 280),
-  one('sec-plates', 'ml-milk-rice', 'Milk Rice (1 piece)', 'කිරිබත් කෑලි 01', 100),
-  one('sec-plates', 'ml-pol-roti', 'Pol Roti', 'පොල් රොටි', 60),
-  one('sec-plates', 'ml-green-gram', 'Green Gram', 'මුං ඇට', 150),
-  one('sec-plates', 'ml-chickpeas', 'Chickpeas', 'කඩල', 150),
-  one('sec-plates', 'ml-noodles', 'Noodles', 'නූඩ්ල්ස්', 160),
-  // String Hoppers: 10 / 15 / 20
-  sized('sec-hoppers', 'sh-plain', 'String Hoppers', 'ඉඳි ආප්ප', 120, 160, 200),
-  sized('sec-hoppers', 'sh-egg', 'String Hoppers (Egg)', 'ඉඳි ආප්ප බිත්තර', 170, 210, 250),
-  sized('sec-hoppers', 'sh-chicken', 'String Hoppers (Chicken)', 'ඉඳි ආප්ප චිකන්', 240, 280, 320),
-  // Fried Rice & Kottu: Half / Full
+  // Kottu & Fried Rice: Half / Full
+  sized('sec-fried-rice', 'kt-egg', 'Egg Kottu', 'බිත්තර කොත්තු', 450, 650),
+  sized('sec-fried-rice', 'kt-chicken', 'Chicken Kottu', 'චිකන් කොත්තු', 500, 750),
   sized('sec-fried-rice', 'fr-egg', 'Egg Fried Rice', 'බිත්තර ෆ්‍රයිඩ් රයිස්', 400, 650),
   sized('sec-fried-rice', 'fr-chicken', 'Chicken Fried Rice', 'චිකන් ෆ්‍රයිඩ් රයිස්', 450, 750),
   sized('sec-fried-rice', 'fr-mixed', 'Mixed Fried Rice', 'මික්ස් ෆ්‍රයිඩ් රයිස්', 600, 1200),
-  sized('sec-fried-rice', 'kt-egg', 'Egg Kottu', 'බිත්තර කොත්තු', 450, 650),
-  sized('sec-fried-rice', 'kt-chicken', 'Chicken Kottu', 'චිකන් කොත්තු', 500, 750),
-  // Roti & Short Eats: roti, wade, rolls and buns, sweets
+  // Short Eats: roti, wade, rolls and buns, sweets
   one('sec-short-eats', 'rt-egg-roti-plain', 'Egg Roti', 'බිත්තර රොටි', 100),
   one('sec-short-eats', 'rt-egg-roti-gravy', 'Egg Roti with Gravy', 'බිත්තර රොටි හොදි සමග', 120),
   one('sec-short-eats', 'rt-paratha', 'Paratha with Gravy', 'පරාටා හොදි සමග', 60),
@@ -123,34 +117,32 @@ export const BATA_KADE_ITEMS: { id: string; item: NewItem }[] = [
   one('sec-short-eats', 'se-bread-toast', 'Bread Toast', 'පාන් ටෝස්ට්', 100),
   one('sec-short-eats', 'ml-pancake', 'Pancake', 'පෑන් කේක්', 50),
   one('sec-short-eats', 'ml-halapa', 'Halapa', 'හැලප', 60),
-  // Hot Drinks
-  one('sec-hot-drinks', 'hd-kahata', 'Kahata', 'කහට', 30),
-  one('sec-hot-drinks', 'ot-plain-tea', 'Plain Tea', 'ප්ලේන්ටි', 50),
-  one('sec-hot-drinks', 'ot-coffee', 'Coffee', 'කෝපි', 60),
-  one('sec-hot-drinks', 'ot-milk-tea', 'Milk Tea', 'කිරිතේ', 120),
-  one('sec-hot-drinks', 'ot-milk-coffee', 'Milk Coffee', 'කිරි කෝපි', 130),
-  one('sec-hot-drinks', 'hd-nescafe', 'Nescafe', 'නෙස්කැෆේ', 130),
-  one('sec-hot-drinks', 'ot-milo', 'Milo', 'මයිලෝ', 130),
-  one('sec-hot-drinks', 'ot-nestomalt', 'Nestomalt', 'නෙස්ටමෝල්ට්', 130),
-  // Soft Drinks: 400 ml / 1 L / 1.5 L, or the bottle's own
-  sized('sec-soft-drinks', 'dr-coke', 'Coca-Cola', 'කොකා කෝලා', 200, 300, 420),
-  sized('sec-soft-drinks', 'dr-sprite', 'Sprite', 'ස්ප්‍රයිට්', 200, 300, 420),
-  sized('sec-soft-drinks', 'dr-pepsi', 'Pepsi', 'පෙප්සි', 200, 300, 420),
-  own('sec-soft-drinks', 'dr-fanta', 'Fanta (400 ml)', 'ෆැන්ටා 400 ml', [['400 ml', 200]]),
-  own('sec-soft-drinks', 'dr-mirinda-400', 'Mirinda (400 ml)', 'මිරින්ඩා 400 ml', [['400 ml', 200]]),
-  own('sec-soft-drinks', 'dr-7up-400', '7UP (400 ml)', 'සෙවන් අප් 400 ml', [['400 ml', 200]]),
-  own('sec-soft-drinks', 'dr-egb', 'EGB', 'ඊ.ජී.බී.', [['1 L', 300], ['1.5 L', 420]]),
-  own('sec-soft-drinks', 'dr-soda-1500', 'Cream Soda (1.5 L)', 'ක්‍රීම් සෝඩා 1.5 L', [['1.5 L', 420]]),
-  // Water, Juice & Desserts
-  own('sec-water', 'dr-water', 'Water', 'වතුර', [['500 ml', 80], ['1 L', 120], ['1.5 L', 150]]),
-  own('sec-water', 'dr-buddy', 'Buddy Drink', 'බීම බඩි', [['200 ml', 100], ['300 ml', 180]]),
-  one('sec-water', 'dr-sun-crush', 'Sun Crush', 'සන් ක්‍රෂ්', 150),
-  one('sec-water', 'dr-md-mixed-fruit', 'MD Mixed Fruit', 'එම්.ඩී. මික්ස් ෆෘට්', 150),
-  one('sec-water', 'dr-aloe-vera', 'MD Aloe Vera', 'එම්.ඩී. ඇලෝවේරා', 180),
-  one('sec-water', 'dr-vibe', 'Vibe', 'වයිබ්', 180),
-  one('sec-water', 'ot-yoghurt', 'Yoghurt', 'යෝගට්', 80),
-  one('sec-water', 'ot-jelly', 'Jelly', 'ජෙලි', 80),
-  one('sec-water', 'ot-watalappan', 'Watalappan', 'වටලප්පන්', 120),
+  // Drinks & Desserts: hot, then cold (each bottle its own sizes), water and juice, desserts last
+  one('sec-drinks', 'hd-kahata', 'Kahata', 'කහට', 30),
+  one('sec-drinks', 'ot-plain-tea', 'Plain Tea', 'ප්ලේන්ටි', 50),
+  one('sec-drinks', 'ot-coffee', 'Coffee', 'කෝපි', 60),
+  one('sec-drinks', 'ot-milk-tea', 'Milk Tea', 'කිරිතේ', 120),
+  one('sec-drinks', 'ot-milk-coffee', 'Milk Coffee', 'කිරි කෝපි', 130),
+  one('sec-drinks', 'hd-nescafe', 'Nescafe', 'නෙස්කැෆේ', 130),
+  one('sec-drinks', 'ot-milo', 'Milo', 'මයිලෝ', 130),
+  one('sec-drinks', 'ot-nestomalt', 'Nestomalt', 'නෙස්ටමෝල්ට්', 130),
+  own('sec-drinks', 'dr-coke', 'Coca-Cola', 'කොකා කෝලා', [['400 ml', 200], ['1 L', 300], ['1.5 L', 420]]),
+  own('sec-drinks', 'dr-sprite', 'Sprite', 'ස්ප්‍රයිට්', [['400 ml', 200], ['1 L', 300], ['1.5 L', 420]]),
+  own('sec-drinks', 'dr-pepsi', 'Pepsi', 'පෙප්සි', [['400 ml', 200], ['1 L', 300], ['1.5 L', 420]]),
+  own('sec-drinks', 'dr-fanta', 'Fanta (400 ml)', 'ෆැන්ටා 400 ml', [['400 ml', 200]]),
+  own('sec-drinks', 'dr-mirinda-400', 'Mirinda (400 ml)', 'මිරින්ඩා 400 ml', [['400 ml', 200]]),
+  own('sec-drinks', 'dr-7up-400', '7UP (400 ml)', 'සෙවන් අප් 400 ml', [['400 ml', 200]]),
+  own('sec-drinks', 'dr-egb', 'EGB', 'ඊ.ජී.බී.', [['1 L', 300], ['1.5 L', 420]]),
+  own('sec-drinks', 'dr-soda-1500', 'Cream Soda (1.5 L)', 'ක්‍රීම් සෝඩා 1.5 L', [['1.5 L', 420]]),
+  own('sec-drinks', 'dr-water', 'Water', 'වතුර', [['500 ml', 80], ['1 L', 120], ['1.5 L', 150]]),
+  own('sec-drinks', 'dr-buddy', 'Buddy Drink', 'බීම බඩි', [['200 ml', 100], ['300 ml', 180]]),
+  one('sec-drinks', 'dr-sun-crush', 'Sun Crush', 'සන් ක්‍රෂ්', 150),
+  one('sec-drinks', 'dr-md-mixed-fruit', 'MD Mixed Fruit', 'එම්.ඩී. මික්ස් ෆෘට්', 150),
+  one('sec-drinks', 'dr-aloe-vera', 'MD Aloe Vera', 'එම්.ඩී. ඇලෝවේරා', 180),
+  one('sec-drinks', 'dr-vibe', 'Vibe', 'වයිබ්', 180),
+  one('sec-drinks', 'ot-yoghurt', 'Yoghurt', 'යෝගට්', 80),
+  one('sec-drinks', 'ot-jelly', 'Jelly', 'ජෙලි', 80),
+  one('sec-drinks', 'ot-watalappan', 'Watalappan', 'වටලප්පන්', 120),
 ];
 
 /** The first menu's dishes that are not on the new one, or are now one card with sizes: taken back, kept for old bills. */

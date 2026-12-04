@@ -70,8 +70,9 @@ export function demoHistory(now: number, shopId = FAKE_SHOP_ID): SyncEvent[] {
 
     const offered = BATA_KADE_ITEMS.filter((m) => !(m.id === FORGOTTEN && back <= 21));
     /** Breakfast sells the morning rice & curry; later, the lunch & dinner one. Everything else all day. */
+    const morningRice = (m: Item) => m.item.category === MORNING && m.id.startsWith('new-rc-m-');
     const chooser = (breakfast: boolean) => {
-      const menu = offered.filter((m) => m.item.category !== (breakfast ? DAYTIME : MORNING));
+      const menu = offered.filter((m) => (breakfast ? m.item.category !== DAYTIME : !morningRice(m)));
       const weights = menu.map((m) => POPULAR[m.id] ?? 1);
       const total = weights.reduce((a, b) => a + b, 0);
       return () => {
